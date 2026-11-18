@@ -27,7 +27,15 @@ import { type PaginationState } from '@tanstack/react-table'
 import { type ExportFormat } from '@/hooks/useExport'
 import { exportDataToCSV } from '@/utils/exportUtils'
 
-import { Loader2, Send, Globe, Mail, Check, ChevronsUpDown } from 'lucide-react'
+import {
+  Loader2,
+  Send,
+  Globe,
+  Mail,
+  Check,
+  ChevronsUpDown,
+  SearchCheck,
+} from 'lucide-react'
 import { parseEml, type ParsedEmail, processEmailHtml } from '@/utils/emlParser'
 import { toast } from 'sonner'
 import { useAtom } from 'jotai'
@@ -81,6 +89,7 @@ import {
 } from '@/components/ui/command'
 
 import { type DateRange } from 'react-day-picker'
+import { getLastDaysRange } from '@/components/common/DateRangePresets'
 import { cn } from '@/lib/utils'
 import { AttachmentViewer } from '@/components/common/AttachmentViewer'
 import { base64ToBlob } from '@/utils/attachmentUtils'
@@ -171,6 +180,7 @@ const Listing = () => {
     mutate: searchCount,
     data: searchCountResult,
     reset: resetSearchCount,
+    isPending: isLoadingSearchCount,
   } = useArchiveSearchCount()
 
   // Build the list of available domains based on permissions
@@ -199,15 +209,8 @@ const Listing = () => {
 
   // Filter State
   const [searchQuery, setSearchQuery] = useState('')
-  // Default date range: last one month
-  const defaultDateRange: DateRange = {
-    from: (() => {
-      const d = new Date()
-      d.setMonth(d.getMonth() - 1)
-      return d
-    })(),
-    to: new Date(),
-  }
+  // Default date range: last 30 days
+  const defaultDateRange: DateRange = getLastDaysRange(30)
   const [dateRange, setDateRange] = useState<DateRange | undefined>(
     defaultDateRange
   )
@@ -1420,9 +1423,25 @@ Description: Failed to export email archive.`
             </div>
           )}
 
+          {(isLoadingSearchCount || searchCountResult !== undefined) && (
+            <>
+              <div className='flex items-center gap-2 p-2 rounded-lg'>
+                <SearchCheck className='w-3 h-3 md:w-4 md:h-4 text-primary' />
+                <p className='text-sm whitespace-nowrap'>
+                  {isLoadingSearchCount ? (
+                    <Loader2 className='w-4 h-4 animate-spin' />
+                  ) : (
+                    `Matching Emails :  ${(searchCountResult ?? 0).toLocaleString()}`
+                  )}
+                </p>
+              </div>
+              <div className='h-5 w-px bg-border' aria-hidden='true' />
+            </>
+          )}
+
           <div className='flex items-center gap-2 p-2 rounded-lg'>
             <Mail className='w-3 h-3 md:w-4 md:h-4 text-primary' />
-            <p className='text-sm'>
+            <p className='text-sm whitespace-nowrap'>
               {isLoadingCount ? (
                 <Loader2 className='w-4 h-4 animate-spin' />
               ) : (

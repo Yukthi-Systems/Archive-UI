@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Card } from '@/components/ui/card'
 import { DateRangePicker } from '@/components/common/DateRangePicker'
+import { DateRangePresets } from '@/components/common/DateRangePresets'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -236,6 +237,10 @@ export function AdvancedArchiveFilters({
                 hasExtendedDateRange ? undefined : { after: new Date() }
               }
               maxDays={hasExtendedDateRange ? 3650 : 90}
+            />
+            <DateRangePresets
+              dateRange={dateRange}
+              setDateRange={setDateRange}
             />
           </div>
 
