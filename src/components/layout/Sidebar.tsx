@@ -28,8 +28,9 @@ import {
   UserCircle,
   Shield,
   Logs,
-  Mails,
+  MailSearch,
   HelpCircle,
+  Search,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAtomValue } from 'jotai'
@@ -50,6 +51,7 @@ interface NavItem {
   href: string
   icon: any
   permission?: string
+  badge?: string
   children?: NavItem[]
 }
 
@@ -78,10 +80,18 @@ export const Sidebar = ({
   const rawNavigation: NavItem[] = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     {
-      name: 'Archive List',
+      name: 'Search',
       href: '/archive',
-      icon: Mails,
+      icon: MailSearch,
       permission: 'archive:view',
+    },
+    {
+      // TEMPORARY -will remove later
+      name: 'Extended Search',
+      href: '/extended-search',
+      icon: Search,
+      permission: 'archive:view',
+      badge: 'New',
     },
     {
       name: 'Domains',
@@ -242,13 +252,16 @@ export const Sidebar = ({
                         to={item.href}
                         title={item.name}
                         className={cn(
-                          'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
+                          'relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
                           active
                             ? 'bg-primary text-primary-foreground'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                         )}
                       >
                         <Icon className='h-5 w-5' />
+                        {item.badge && (
+                          <span className='absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background' />
+                        )}
                       </Link>
                     )}
                   </div>
@@ -298,6 +311,18 @@ export const Sidebar = ({
                     >
                       <Icon className='h-4.5 w-4.5' />
                       <span>{item.name}</span>
+                      {item.badge && (
+                        <span
+                          className={cn(
+                            'ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
+                            active
+                              ? 'bg-primary-foreground/20 text-primary-foreground'
+                              : 'bg-primary/10 text-primary'
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
                     </Link>
                   )}
 
