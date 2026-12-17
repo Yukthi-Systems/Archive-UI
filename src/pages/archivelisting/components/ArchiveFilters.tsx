@@ -104,6 +104,12 @@ interface ArchiveFiltersProps {
   hasAdvancedSearch?: boolean
   hasBodySearch?: boolean
   hasExtendedDateRange?: boolean
+  /** Overrides the date range limit (days). */
+  maxDays?: number
+  /** Seconds until another search is allowed (0 = allowed). */
+  cooldownRemaining?: number
+  /** Date range preset buttons (days). */
+  datePresets?: readonly number[]
   bodyQuery?: string
   setBodyQuery?: (val: string) => void
   searchLogic?: 'AND' | 'OR'
@@ -142,6 +148,9 @@ export function ArchiveFilters({
   hasAdvancedSearch,
   hasBodySearch,
   hasExtendedDateRange,
+  maxDays,
+  cooldownRemaining = 0,
+  datePresets,
   bodyQuery,
   setBodyQuery,
   searchLogic,
@@ -235,11 +244,12 @@ export function ArchiveFilters({
               disabled={
                 hasExtendedDateRange ? undefined : { after: new Date() }
               }
-              maxDays={hasExtendedDateRange ? 3650 : 90}
+              maxDays={maxDays ?? (hasExtendedDateRange ? 3650 : 90)}
             />
             <DateRangePresets
               dateRange={dateRange}
               setDateRange={setDateRange}
+              presets={datePresets}
             />
           </div>
 
@@ -267,9 +277,11 @@ export function ArchiveFilters({
           <div className='xl:col-span-3 space-y-1.5'>
             <Label className='text-xs font-medium flex items-center gap-1.5'>
               <User className='w-3.5 h-3.5' /> From Address
-              {!senderEmail.trim() && !recipientEmails.trim() && (
-                <span className='text-destructive'>*</span>
-              )}
+              {hasMailboxPermissions &&
+                !senderEmail.trim() &&
+                !recipientEmails.trim() && (
+                  <span className='text-destructive'>*</span>
+                )}
             </Label>
             {hasMailboxPermissions ? (
               <div className='space-y-1'>
@@ -388,9 +400,11 @@ export function ArchiveFilters({
           <div className='xl:col-span-3 space-y-1.5'>
             <Label className='text-xs font-medium flex items-center gap-1.5'>
               <User className='w-3.5 h-3.5' /> Email Recipients (Sent-To)
-              {!senderEmail.trim() && !recipientEmails.trim() && (
-                <span className='text-destructive'>*</span>
-              )}
+              {hasMailboxPermissions &&
+                !senderEmail.trim() &&
+                !recipientEmails.trim() && (
+                  <span className='text-destructive'>*</span>
+                )}
             </Label>
             {hasMailboxPermissions ? (
               <div className='space-y-1'>
@@ -650,6 +664,7 @@ export function ArchiveFilters({
                 onClick={handleSearch}
                 disabled={
                   isSearching ||
+                  cooldownRemaining > 0 ||
                   !dateRange?.from ||
                   !dateRange?.to ||
                   (hasMailboxPermissions && !senderEmail && !recipientEmails)
@@ -661,7 +676,9 @@ export function ArchiveFilters({
                 ) : (
                   <Search className='w-4 h-4' />
                 )}
-                Search
+                {cooldownRemaining > 0
+                  ? `Wait ${cooldownRemaining}s`
+                  : 'Search'}
               </Button>
 
               {hasActiveFilters && (

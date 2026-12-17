@@ -36,6 +36,7 @@ import TwoFAVerifyPage from '@/pages/auth/2FA/2FAVerifyPage'
 
 import Dashboard from '@/pages/dashboard'
 import Listing from '@/pages/archivelisting'
+import ExtendedSearch from '@/pages/extendedSearch'
 //users
 import Users from '@/pages/users/list'
 import UserForm from '@/pages/users/from'
@@ -135,6 +136,11 @@ export const router = createBrowserRouter([
               {
                 path: 'listing',
                 element: <Navigate to='/archive' replace />,
+              },
+              {
+                // EXPERIMENTAL / TEMPORARY
+                path: 'extended-search/:domainName?/:archiveId?',
+                element: <ExtendedSearch />,
               },
               {
                 path: 'users',

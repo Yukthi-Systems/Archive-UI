@@ -36,6 +36,7 @@ const routeMap: Record<string, string> = {
   domains: 'Domains',
   permissions: 'Permissions',
   settings: 'Settings',
+  'extended-search': 'Extended Search', // TEMPORARY -will remove later
 }
 
 // Helper to check if a string is a valid UUID

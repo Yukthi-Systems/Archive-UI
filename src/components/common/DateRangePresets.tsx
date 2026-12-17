@@ -31,12 +31,15 @@ interface DateRangePresetsProps {
   dateRange: DateRange | undefined
   setDateRange: (range: DateRange | undefined) => void
   className?: string
+  /** Preset lengths in days (defaults to DATE_RANGE_PRESETS). */
+  presets?: readonly number[]
 }
 
 export function DateRangePresets({
   dateRange,
   setDateRange,
   className,
+  presets = DATE_RANGE_PRESETS,
 }: DateRangePresetsProps) {
   const activeDays =
     dateRange?.from && dateRange?.to && isToday(dateRange.to)
@@ -45,7 +48,7 @@ export function DateRangePresets({
 
   return (
     <div className={cn('flex items-center gap-1.5', className)}>
-      {DATE_RANGE_PRESETS.map(days => {
+      {presets.map(days => {
         const isActive = activeDays === days
         return (
           <button
