@@ -309,12 +309,14 @@ export const Sidebar = ({
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       )}
                     >
-                      <Icon className='h-4.5 w-4.5' />
-                      <span>{item.name}</span>
+                      <Icon className='h-4.5 w-4.5 shrink-0' />
+                      <span className='truncate whitespace-nowrap'>
+                        {item.name}
+                      </span>
                       {item.badge && (
                         <span
                           className={cn(
-                            'ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
+                            'ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
                             active
                               ? 'bg-primary-foreground/20 text-primary-foreground'
                               : 'bg-primary/10 text-primary'
