@@ -89,7 +89,7 @@ import {
 } from '@/components/ui/command'
 
 import { type DateRange } from 'react-day-picker'
-import { getLastDaysRange } from '@/components/common/DateRangePresets'
+import { getThisMonthRange } from '@/components/common/DateRangePresets'
 import { cn } from '@/lib/utils'
 import { AttachmentViewer } from '@/components/common/AttachmentViewer'
 import { base64ToBlob } from '@/utils/attachmentUtils'
@@ -210,7 +210,7 @@ const Listing = () => {
   // Filter State
   const [searchQuery, setSearchQuery] = useState('')
   // Default date range: last 30 days
-  const defaultDateRange: DateRange = getLastDaysRange(30)
+  const defaultDateRange: DateRange = getThisMonthRange()
   const [dateRange, setDateRange] = useState<DateRange | undefined>(
     defaultDateRange
   )

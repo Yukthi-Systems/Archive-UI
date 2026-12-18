@@ -105,7 +105,7 @@ import {
 } from '@/components/ui/command'
 
 import { type DateRange } from 'react-day-picker'
-import { getLastDaysRange } from '@/components/common/DateRangePresets'
+import { getThisMonthRange } from '@/components/common/DateRangePresets'
 import { cn } from '@/lib/utils'
 import { AttachmentViewer } from '@/components/common/AttachmentViewer'
 import { base64ToBlob } from '@/utils/attachmentUtils'
@@ -130,7 +130,6 @@ import {
 } from './components/SearchStatus'
 
 const BASE_PATH = '/extended-search'
-const DATE_PRESETS = [30, 90, 180, 365] as const
 import { useAccessPermission } from '@/utils/accessPermission'
 import { sanitizeEmailListInput } from '@/utils/inputValidation'
 import { Switch } from '@/components/ui/switch'
@@ -292,7 +291,7 @@ const ExtendedSearch = () => {
   // Filter State
   const [searchQuery, setSearchQuery] = useState('')
   // Default date range: last 30 days
-  const defaultDateRange: DateRange = getLastDaysRange(30)
+  const defaultDateRange: DateRange = getThisMonthRange()
   const [dateRange, setDateRange] = useState<DateRange | undefined>(
     defaultDateRange
   )
@@ -1641,7 +1640,6 @@ Description: Failed to export email archive.`
           hasBodySearch={hasBodySearch}
           hasExtendedDateRange={hasExtendedDateRange}
           maxDays={EXTENDED_MAX_DAYS}
-          datePresets={DATE_PRESETS}
           cooldownRemaining={cooldown.remaining}
           bodyQuery={bodyQuery}
           setBodyQuery={setBodyQuery}
@@ -1684,7 +1682,6 @@ Description: Failed to export email archive.`
           hasBodySearch={hasBodySearch}
           hasExtendedDateRange={hasExtendedDateRange}
           maxDays={EXTENDED_MAX_DAYS}
-          datePresets={DATE_PRESETS}
           cooldownRemaining={cooldown.remaining}
           bodyQuery={bodyQuery}
           setBodyQuery={setBodyQuery}
