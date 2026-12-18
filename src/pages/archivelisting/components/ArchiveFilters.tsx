@@ -29,7 +29,6 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Card } from '@/components/ui/card'
 import { DateRangePicker } from '@/components/common/DateRangePicker'
-import { DateRangePresets } from '@/components/common/DateRangePresets'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -109,7 +108,6 @@ interface ArchiveFiltersProps {
   /** Seconds until another search is allowed (0 = allowed). */
   cooldownRemaining?: number
   /** Date range preset buttons (days). */
-  datePresets?: readonly number[]
   bodyQuery?: string
   setBodyQuery?: (val: string) => void
   searchLogic?: 'AND' | 'OR'
@@ -150,7 +148,6 @@ export function ArchiveFilters({
   hasExtendedDateRange,
   maxDays,
   cooldownRemaining = 0,
-  datePresets,
   bodyQuery,
   setBodyQuery,
   searchLogic,
@@ -245,11 +242,7 @@ export function ArchiveFilters({
                 hasExtendedDateRange ? undefined : { after: new Date() }
               }
               maxDays={maxDays ?? (hasExtendedDateRange ? 3650 : 90)}
-            />
-            <DateRangePresets
-              dateRange={dateRange}
-              setDateRange={setDateRange}
-              presets={datePresets}
+              showPresets
             />
           </div>
 

@@ -16,7 +16,7 @@
  */
 
 import * as React from 'react'
-import { format, differenceInDays } from 'date-fns'
+import { format, differenceInDays, isSameDay } from 'date-fns'
 import { Calendar as CalendarIcon, X } from 'lucide-react'
 import { type DateRange, type Matcher } from 'react-day-picker'
 import { toast } from 'sonner'
@@ -31,12 +31,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import {
+  DATE_RANGE_PRESETS,
+  exceedsMaxDays,
+  findActivePreset,
+} from '@/components/common/DateRangePresets'
 
 interface DateRangePickerProps extends React.HTMLAttributes<HTMLDivElement> {
   date?: DateRange
   setDate: (date?: DateRange) => void
   disabled?: Matcher | Matcher[]
   maxDays?: number
+  /** Show quick ranges (This month, Last 3 months, ...) beside the calendar. */
+  showPresets?: boolean
 }
 
 export function DateRangePicker({
@@ -45,8 +52,10 @@ export function DateRangePicker({
   className,
   disabled,
   maxDays,
+  showPresets = false,
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false)
+  const activePreset = showPresets ? findActivePreset(date) : undefined
   // Handle date selection from calendar
   const handleSelect = (newRange: DateRange | undefined) => {
     if (!newRange) {
@@ -118,7 +127,17 @@ export function DateRangePicker({
             )}
           >
             <CalendarIcon className='mr-2 h-3.5 w-3.5' />
-            {date?.from ? (
+            {activePreset && date?.from && date.to ? (
+              <span className='truncate'>
+                {activePreset.label}
+                <span className='ml-1.5 text-muted-foreground'>
+                  {format(date.from, 'LLL dd')}
+                  {isSameDay(date.from, date.to)
+                    ? ''
+                    : ` – ${format(date.to, 'LLL dd, y')}`}
+                </span>
+              </span>
+            ) : date?.from ? (
               date.to ? (
                 <>
                   {format(date.from, 'LLL dd, y HH:mm')} -{' '}
@@ -136,52 +155,93 @@ export function DateRangePicker({
           className='w-auto p-0 border-none shadow-2xl rounded-2xl'
           align='start'
         >
-          <Calendar
-            initialFocus
-            mode='range'
-            defaultMonth={date?.from}
-            selected={date}
-            onSelect={handleSelect}
-            numberOfMonths={2}
-            captionLayout='dropdown'
-            fromYear={2000}
-            toYear={new Date().getFullYear()}
-            disabled={disabled}
-          />
-          <div className='p-3 border-t border-border'>
-            <div className='flex items-end gap-2'>
-              <div className='grid gap-1.5'>
-                <Label className='text-xs'>Start Time</Label>
-                <Input
-                  type='time'
-                  value={date?.from ? format(date.from, 'HH:mm') : '00:00'}
-                  onChange={e => handleTimeChange('start', e.target.value)}
-                  disabled={!date?.from}
-                  className='h-8 w-[160px]'
-                />
+          <div className='flex'>
+            {showPresets && (
+              <div className='flex w-36 shrink-0 flex-col gap-1 border-r border-border p-1.5'>
+                {DATE_RANGE_PRESETS.map(preset => {
+                  const range = preset.getRange()
+                  // Hide ranges this page doesn't allow
+                  if (exceedsMaxDays(range, maxDays || 90)) return null
+                  const isActive = activePreset === preset
+                  return (
+                    <button
+                      key={preset.label}
+                      type='button'
+                      onClick={() => {
+                        setDate(range)
+                        setOpen(false)
+                      }}
+                      className={cn(
+                        'flex max-h-12 flex-1 flex-col justify-center whitespace-nowrap rounded-md px-2 text-left text-sm transition-colors',
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'hover:bg-accent hover:text-accent-foreground'
+                      )}
+                    >
+                      <div className='font-medium'>{preset.label}</div>
+                      <div className='text-[11px] opacity-75'>
+                        {format(
+                          range.from,
+                          range.from.getFullYear() === new Date().getFullYear()
+                            ? 'LLL dd'
+                            : 'LLL dd, y'
+                        )}
+                        {` – ${format(range.to, 'LLL dd')}`}
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
-              <span className='text-muted-foreground mb-2'>-</span>
-              <div className='grid gap-1.5'>
-                <Label className='text-xs'>End Time</Label>
-                <Input
-                  type='time'
-                  value={date?.to ? format(date.to, 'HH:mm') : '23:59'}
-                  onChange={e => handleTimeChange('end', e.target.value)}
-                  disabled={!date?.to}
-                  className='h-8 w-[160px]'
-                />
-              </div>
-              <div className='ml-auto flex gap-2'>
-                <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={() => setDate(undefined)}
-                >
-                  Clear
-                </Button>
-                <Button size='sm' onClick={() => setOpen(false)}>
-                  Done
-                </Button>
+            )}
+            <div>
+              <Calendar
+                initialFocus
+                mode='range'
+                defaultMonth={date?.from}
+                selected={date}
+                onSelect={handleSelect}
+                numberOfMonths={2}
+                captionLayout='dropdown'
+                fromYear={2000}
+                toYear={new Date().getFullYear()}
+                disabled={disabled}
+              />
+              <div className='p-3 border-t border-border'>
+                <div className='flex items-end gap-2'>
+                  <div className='grid gap-1.5'>
+                    <Label className='text-xs'>Start Time</Label>
+                    <Input
+                      type='time'
+                      value={date?.from ? format(date.from, 'HH:mm') : '00:00'}
+                      onChange={e => handleTimeChange('start', e.target.value)}
+                      disabled={!date?.from}
+                      className='h-8 w-[160px]'
+                    />
+                  </div>
+                  <span className='text-muted-foreground mb-2'>-</span>
+                  <div className='grid gap-1.5'>
+                    <Label className='text-xs'>End Time</Label>
+                    <Input
+                      type='time'
+                      value={date?.to ? format(date.to, 'HH:mm') : '23:59'}
+                      onChange={e => handleTimeChange('end', e.target.value)}
+                      disabled={!date?.to}
+                      className='h-8 w-[160px]'
+                    />
+                  </div>
+                  <div className='ml-auto flex gap-2'>
+                    <Button
+                      variant='outline'
+                      size='sm'
+                      onClick={() => setDate(undefined)}
+                    >
+                      Clear
+                    </Button>
+                    <Button size='sm' onClick={() => setOpen(false)}>
+                      Done
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

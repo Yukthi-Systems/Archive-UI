@@ -15,58 +15,82 @@
  * <https://www.gnu.org/licenses/>.
  */
 
-import { differenceInCalendarDays, isToday, subDays } from 'date-fns'
+import {
+  differenceInDays,
+  endOfDay,
+  endOfMonth,
+  isSameDay,
+  startOfDay,
+  startOfMonth,
+  subMonths,
+  startOfYear,
+} from 'date-fns'
 import { type DateRange } from 'react-day-picker'
-import { cn } from '@/lib/utils'
 
-export const DATE_RANGE_PRESETS = [30, 90] as const
-
-/** Range covering the last `days` days, ending now. */
-export function getLastDaysRange(days: number): DateRange {
-  const to = new Date()
-  return { from: subDays(to, days), to }
+export interface DateRangePreset {
+  label: string
+  getRange: (now?: Date) => { from: Date; to: Date }
 }
 
-interface DateRangePresetsProps {
-  dateRange: DateRange | undefined
-  setDateRange: (range: DateRange | undefined) => void
-  className?: string
-  /** Preset lengths in days (defaults to DATE_RANGE_PRESETS). */
-  presets?: readonly number[]
+/** "Last N months" goes back N calendar months to the same date. */
+function lastMonths(months: number) {
+  return (now = new Date()) => ({
+    from: startOfDay(subMonths(now, months)),
+    to: endOfDay(now),
+  })
 }
 
-export function DateRangePresets({
-  dateRange,
-  setDateRange,
-  className,
-  presets = DATE_RANGE_PRESETS,
-}: DateRangePresetsProps) {
-  const activeDays =
-    dateRange?.from && dateRange?.to && isToday(dateRange.to)
-      ? differenceInCalendarDays(dateRange.to, dateRange.from)
-      : null
+/** Calendar-based ranges: a month is a calendar month, not 30 days. */
+export const DATE_RANGE_PRESETS: readonly DateRangePreset[] = [
+  {
+    label: 'This month',
+    getRange: (now = new Date()) => ({
+      from: startOfMonth(now),
+      to: endOfDay(now),
+    }),
+  },
+  {
+    label: 'Previous month',
+    getRange: (now = new Date()) => {
+      const month = subMonths(now, 1)
+      return { from: startOfMonth(month), to: endOfMonth(month) }
+    },
+  },
+  { label: 'Last 1 month', getRange: lastMonths(1) },
+  { label: 'Last 3 months', getRange: lastMonths(3) },
+  { label: 'Last 6 months', getRange: lastMonths(6) },
+  {
+    label: 'This year',
+    getRange: (now = new Date()) => ({
+      from: startOfYear(now),
+      to: endOfDay(now),
+    }),
+  },
+  { label: 'Last 12 months', getRange: lastMonths(12) },
+]
 
-  return (
-    <div className={cn('flex items-center gap-1.5', className)}>
-      {presets.map(days => {
-        const isActive = activeDays === days
-        return (
-          <button
-            key={days}
-            type='button'
-            onClick={() => setDateRange(getLastDaysRange(days))}
-            aria-pressed={isActive}
-            className={cn(
-              'h-6 px-2.5 rounded-md border text-[11px] font-medium transition-colors',
-              isActive
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-background text-muted-foreground border-input hover:bg-accent hover:text-accent-foreground'
-            )}
-          >
-            {days} days
-          </button>
-        )
-      })}
-    </div>
-  )
+/** Default search range: the 1st of this month to today. */
+export function getThisMonthRange(): DateRange {
+  return { from: startOfMonth(new Date()), to: endOfDay(new Date()) }
+}
+
+/** Same rule as DateRangePicker: a range of `maxDays` or more is rejected. */
+export function exceedsMaxDays(
+  range: { from: Date; to: Date },
+  maxDays: number
+): boolean {
+  return Math.abs(differenceInDays(range.to, range.from)) >= maxDays
+}
+
+/** The preset whose days match the given range, if any. */
+export function findActivePreset(
+  range: DateRange | undefined
+): DateRangePreset | undefined {
+  const start = range?.from
+  const end = range?.to
+  if (!start || !end) return undefined
+  return DATE_RANGE_PRESETS.find(preset => {
+    const { from, to } = preset.getRange()
+    return isSameDay(from, start) && isSameDay(to, end)
+  })
 }
