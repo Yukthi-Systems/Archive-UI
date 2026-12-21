@@ -16,7 +16,8 @@ retention, search, and compliance workflows.
 | Menu | What it's for |
 |---|---|
 | **Dashboard** | Overall archive statistics and system status. |
-| **Archive List** | Browse and search archived emails by domain. |
+| **Search** | Find archived emails by domain using filters for subject, sender, recipients, date range, and attachments. |
+| **Extended Search** | Search archived emails up to one year back. Experimental: long ranges may take a few minutes. |
 | **Domains** | Manage archive-enabled domains. |
 | **Users** | Manage user accounts and permissions. |
 | **Audit Logs** | View user and system activity history. |
@@ -35,7 +36,8 @@ retention, search, and compliance workflows.
 
 - **Secure archiving** — automated journaling and storage of inbound and
   outbound email with retention controls per domain.
-- **Search & discovery** — filter archived email by subject, sender,
-  recipient, date range, and attachments.
+- **Search & discovery** — filter archived email by subject, body text,
+  sender, recipient, date range, and attachments, then download or export
+  the results. **Extended Search** reaches up to one year back.
 - **Administration** — manage domains, users, permission scopes, and review
   a full audit trail of who did what.
